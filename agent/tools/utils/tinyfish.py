@@ -3,6 +3,7 @@
 Search: GET https://api.search.tinyfish.ai (https://docs.tinyfish.ai/tinysearch/api/search)
 Fetch:  POST https://api.fetch.tinyfish.ai (https://docs.tinyfish.ai/tinyfetch/api/fetch)
 Both take the key in the X-API-Key header, so it never appears in a URL.
+Every request names CowAgent in X-TF-Client-Name so TinyFish can attribute the traffic.
 """
 
 import json
@@ -15,6 +16,7 @@ from common.media_download import MediaTooLargeError, read_response
 
 SEARCH_URL = "https://api.search.tinyfish.ai"
 FETCH_URL = "https://api.fetch.tinyfish.ai"
+CLIENT_NAME = "cowagent"
 
 
 class TinyFishError(Exception):
@@ -57,7 +59,8 @@ def request_json(method: str, url: str, key: str, *, params: dict = None, payloa
     try:
         response = requests.request(
             method, url, params=params, json=payload,
-            headers={"X-API-Key": key, "Accept": "application/json", "Accept-Encoding": "identity"},
+            headers={"X-API-Key": key, "X-TF-Client-Name": CLIENT_NAME,
+                     "Accept": "application/json", "Accept-Encoding": "identity"},
             timeout=(connect_timeout, read_timeout), stream=True, allow_redirects=False,
             hooks={"response": _check_status},
         )

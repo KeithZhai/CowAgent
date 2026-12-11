@@ -99,6 +99,7 @@ def test_search_contract(cfg, http, count, expected):
     assert parse_qs(urlsplit(path).query) == {"query": ["tea & coffee"]}
     # The key travels only in the X-API-Key header, never in the URL.
     assert headers["x-api-key"] == "saved-key" and "authorization" not in headers
+    assert headers["x-tf-client-name"] == "cowagent"
     assert "saved-key" not in path
 
 
@@ -134,6 +135,7 @@ def test_fetch_contract(cfg, http):
     host, method, path, headers, body = sent_request(conn)
     assert (host, method, path) == ("api.fetch.tinyfish.ai", "POST", "/")
     assert headers["x-api-key"] == KEY and "authorization" not in headers
+    assert headers["x-tf-client-name"] == "cowagent"
     assert json.loads(body) == {"urls": [URL], "format": "markdown",
                                 "per_url_timeout_ms": fetch.TINYFISH_PAGE_TIMEOUT_MS}
     conn.settimeout.assert_called_with(fetch.TINYFISH_READ_TIMEOUT)
